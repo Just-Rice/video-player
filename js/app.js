@@ -413,7 +413,13 @@ function rememberPosition(force) {
   store.set('pos', pos);
 }
 
-const nextVideo = () => { const list = state.current?.series ? episodesOf(state.current.series) : visibleFiles().filter(f => !f.series); return list[list.findIndex(x => x.id === state.current?.id) + 1]; };
+// The video after this one. A video a search has filtered out of the list has no "next":
+// without the check, "not in the list" (-1) plus one made the first video in the list play.
+const nextVideo = () => {
+  const list = state.current?.series ? episodesOf(state.current.series) : visibleFiles().filter(f => !f.series);
+  const at = list.findIndex(x => x.id === state.current?.id);
+  return at < 0 ? undefined : list[at + 1];
+};
 const playNext = () => { cancelNext(); const n = nextVideo(); if (n) location.hash = `#/watch/${n.id}`; };
 
 // When a video ends, the next one starts after a short countdown the viewer can cancel.
