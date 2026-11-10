@@ -975,7 +975,8 @@ function route() {
   if (location.hash.startsWith('#/admin')) { closePlayer(); show('view-admin'); renderAdmin(); return; }
   const series = /^#\/series\/(.+)/.exec(location.hash)?.[1];
   if (series) {
-    const name = decodeURIComponent(series);
+    let name = series;
+    try { name = decodeURIComponent(series); } catch { /* a link cut short at a "%": no such series, so home it goes below */ }
     if (!state.loaded && !state.loadError) { renderLibrary(); return show('view-library'); }
     if (!episodesOf(name).length) { location.hash = '#/'; return; }
     closePlayer(); renderSeries(name); window.scrollTo(0, 0);
