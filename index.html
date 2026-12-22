@@ -22,7 +22,7 @@
     <input id="search" type="search" placeholder="Find a tape" autocomplete="off">
   </label>
   <div class="bar-right">
-    <button class="btn ghost" id="copy-btn" hidden><i data-icon="link" data-size="20"></i>Copy link with this sleeve</button>
+    <button class="btn ghost" id="copy-btn" hidden><i data-icon="link" data-size="20"></i><span>Copy link<span class="wide-only"> with this sleeve</span></span></button>
     <a class="btn" id="manage-link" href="#/admin" hidden>Manage</a>
     <button class="btn primary" id="upload-btn" data-owner hidden><i data-icon="up" data-size="18"></i>Upload</button>
     <div class="account" data-owner hidden>
@@ -74,6 +74,7 @@
   <!-- Home: the shelf -->
   <section id="view-library" hidden>
     <h1 class="wordmark" id="wordmark"></h1>
+    <div class="panel" id="empty" hidden></div>
     <section class="shelf" id="shelf" aria-label="The shelf">
       <div class="shelf-row" id="shelf-row"></div>
       <div class="board"></div>
@@ -82,7 +83,6 @@
         <button class="btn" id="shelf-next" aria-label="Move the shelf along"><i data-icon="right"></i></button>
       </div>
     </section>
-    <div class="panel" id="empty" hidden></div>
     <section class="stack-part" id="resume" hidden>
       <h2>Still in the player</h2>
       <div class="stack" id="resume-list"></div>

@@ -433,7 +433,7 @@ async function refresh() {
     state.loaded = true; state.loadError = '';
   } catch (err) {
     console.error(err);
-    if (!state.loaded) state.loadError = navigator.onLine ? `Google Drive didn't answer properly: ${err.message}` : "You're offline. The shelf fills up by itself when the connection is back.";
+    if (!state.loaded) state.loadError = navigator.onLine ? `Google Drive didn't answer. The tapes are safe, so give it a moment and try again. (${err.message})` : "You're offline. The shelf fills up by itself when the connection is back.";
     else handleError(err);
   }
   route();
@@ -1042,6 +1042,7 @@ function editFailed(err) {
   $('e-error').textContent = signedOut ? 'Not saved yet, because your Google sign-in ran out. Sign in, then press Save. Everything you typed is still here.' : `Not saved yet. ${explain(err)}`;
   $('e-error').hidden = false;
   $('e-signin').hidden = !signedOut;
+  $('e-save').scrollIntoView({ block: 'end' });
   if (!signedOut) console.error(err);
 }
 $('e-signin').addEventListener('click', async () => { await connect(); if (drive.isSignedIn()) { $('e-error').hidden = true; $('e-signin').hidden = true; } });

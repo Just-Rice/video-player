@@ -26,7 +26,7 @@ test('looks are stable and neighbours differ', () => {
   const looks = dealLooks(files);
   assert.deepEqual(dealLooks([...files].reverse()), looks);
   assert.deepEqual(dealLooks([...files, video('later', { added: '2027-01-01T00:00:00Z' })]).v3, looks.v3);
-  for (let i = 1; i < 30; i++) assert.notEqual(looks[`v${i}`].theme, looks[`v${i - 1}`].theme);
+  for (let i = 1; i < 30; i++) for (const kind of ['theme', 'layout']) assert.notEqual(looks[`v${i}`][kind], looks[`v${i - 1}`][kind]);
   assert.ok(new Set(Object.values(looks).map(l => l.theme)).size === THEMES.length);
 });
 test('a series shares one colour', () => { const l = dealLooks([video('a', { series: 'Trip' }), video('bbb'), video('ccccc', { series: 'Trip' })]); assert.equal(l.a.theme, l.ccccc.theme); });

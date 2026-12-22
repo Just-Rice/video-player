@@ -33,20 +33,19 @@ function hash(text) {
 const LAYOUTS = ['stripes', 'poster', 'frame', 'sandwich', 'tall'];
 
 // Automatic looks for a whole gallery. They come from each video's id, so they never change by
-// themselves, except that two neighbours on the shelf don't get the same colour or layout.
+// themselves, except that a box never repeats the colour or layout of the two before it.
 // Episodes of one series share a colour, so the series reads as a box set.
 export function dealLooks(files) {
   const looks = {};
   const bySeries = {};
-  let last = {};
+  const recent = { theme: [], layout: [] };
+  const next = (kind, count, start) => { let i = start % count; while (recent[kind].includes(i)) i = (i + 1) % count; return i; };
   for (const f of [...files].sort((a, b) => a.added.localeCompare(b.added))) {
-    let theme = hash(f.series || f.id) % THEMES.length;
-    let layout = hash(`${f.id}/layout`) % LAYOUTS.length;
-    if (f.series && bySeries[f.series] !== undefined) theme = bySeries[f.series];
-    else if (theme === last.theme) theme = (theme + 1) % THEMES.length;
-    if (layout === last.layout) layout = (layout + 1) % LAYOUTS.length;
+    const theme = bySeries[f.series] ?? next('theme', THEMES.length, hash(f.series || f.id));
+    const layout = next('layout', LAYOUTS.length, hash(`${f.id}/layout`));
     if (f.series) bySeries[f.series] = theme;
-    last = { theme, layout };
+    recent.theme = [...recent.theme.slice(-1), theme];
+    recent.layout = [...recent.layout.slice(-1), layout];
     looks[f.id] = { theme: THEMES[theme].id, layout: LAYOUTS[layout] };
   }
   return looks;
@@ -117,11 +116,12 @@ export function fit(text, { width, height, lines = 3, gap = 8 }) {
         r.len = ratio > WIDEST ? r.w * r.size * WIDEST : width;
         r.stretch = stretchFor(Math.min(ratio, WIDEST));
         area += r.size * r.rise * r.len;
-        smear += Math.max(0, Math.min(ratio, WIDEST) - 1.3);
+        smear += Math.max(0, ratio - 1.3);
       }
       const sizes = rows.map(r => r.size * r.rise);
       const even = Math.min(1, 0.3 + 1.4 * Math.min(...sizes) / Math.max(...sizes)); // no tiny line next to a huge one
-      const score = area * even * (1 - 0.35 * smear / k);
+      const short = rows.filter(r => r.len < width).length;
+      const score = area * even * 0.75 ** short * Math.max(0.1, 1 - 0.5 * smear / k);
       if (!best || score > best.score) best = { score, rows };
     }
   }
@@ -154,7 +154,7 @@ export function banner(text, { width = 1200, line = 112, lines = 2, smallest = 0
 // Big words with the line breaks chosen by hand, for the empty, error and ending screens.
 export function shout(lines, { width = 360, height = 78 } = {}) {
   let y = 0;
-  const rows = lines.map(t => { const [r] = fit(t.replace(/ /g, '\u00A0'), { width, height, lines: 1 }).rows; r.text = t; y += r.size * 0.7; const out = textRow(r, 0, y, 'currentColor'); y += 10; return out; });
+  const rows = lines.map(t => { const [r] = fit(t.replace(/ /g, '\u00A0'), { width, height, lines: 1 }).rows; r.text = t.toUpperCase(); y += r.size * 0.7; const out = textRow(r, 0, y, 'currentColor'); y += 10; return out; });
   return `<span class="vh">${esc(lines.join(' ').toLowerCase().replace(/^./, c => c.toUpperCase()))}</span><svg class="type" aria-hidden="true" viewBox="0 0 ${width} ${n(y - 8)}">${rows.join('')}</svg>`;
 }
 

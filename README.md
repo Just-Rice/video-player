@@ -6,13 +6,20 @@ Live at **https://just-rice.github.io/video-player/**
 
 ## What it does
 
-- **Home page:** a featured video across the top, then shelves: Continue watching, My List,
-  New, and one per category, with every video's name and picture. A search bar looks through
-  titles, descriptions and categories. Anyone can watch, no sign-in. Continue watching and
-  My List are remembered per device.
+- **The shelf:** every video stands on the home page as a printed box. Its sleeve is made
+  from the title, picture and running time (`js/sleeves.js`). Under it, every tape is stacked
+  by name, with the ones you haven't finished first. Buttons show one category, the series or
+  My List, and search looks through titles, descriptions and categories. Anyone can watch, no
+  sign-in. My List and unfinished videos are remembered per device.
+- **Sleeves and stickers:** beside the player, pick a colour and a sticker for the box. The
+  owner's choice is saved for everyone. A visitor's choice stays on their device, and goes
+  along in the link they copy (`#/watch/<id>/pine-wow`).
+- **When something goes wrong:** a dropped connection keeps your place and carries on by
+  itself, a file the browser can't play offers Google Drive's copy, a change that didn't save
+  is never shown as saved, and removing or editing a video can be undone.
 - **Series:** give videos the same series name, with a season and episode number, and they
-  become one card on the home page that opens an episode list by season. The player shows
-  the episode list beside the video and plays the next episode automatically.
+  become one box set on the shelf that opens an episode list by season. The player shows
+  the episode list under the video and plays the next episode automatically.
 - **Auto-fill from file names:** a new video (uploaded or added from Drive) gets its title,
   and its series, season and episode when the name has them, read from the file name
   (`js/names.js`). `Road.Trip.S01E02.Night.Market.1080p.mp4` arrives as Road Trip, season 1,
@@ -21,11 +28,11 @@ Live at **https://just-rice.github.io/video-player/**
 - **Up next:** when a video ends, the next one starts after a five-second countdown.
 - **Hidden manage page** at `/sign-in`: asks for the owner password, then the owner's Google
   sign-in. From there the owner can upload videos, add videos that are already in their
-  Google Drive, and set each one's title, description, category, thumbnail and subtitles, feature it, or remove it.
+  Google Drive, and set each one's title, description, category, sleeve, picture and subtitles, put it first on the shelf, or remove it.
 - **Player:** seek bar with buffering and hover time, play/pause, ±10 s, next video, volume and
   mute, speed (0.25× to 2×), loop, subtitles, quality, picture in picture, full screen,
   keyboard shortcuts, and it remembers volume, speed and where you stopped on each device.
-- **Quality:** "Original" plays the stored file. "Auto / lower quality" switches to Google
+- **Quality:** "The original" plays the stored file. "The spare copy" switches to Google
   Drive's own player, which offers the smaller versions Drive makes of each video.
 - **Uploads** go in 16 MB pieces, so large files work and a dropped connection resumes.
 
@@ -43,7 +50,10 @@ Plain HTML, CSS and JavaScript. No build step and no server of its own.
 | --- | --- |
 | `js/config.js` | Google client ID, API key and gallery folder ID |
 | `js/drive.js` | Owner sign-in and all Google Drive calls |
-| `js/app.js` | The screens: library, player, upload queue |
+| `js/app.js` | The screens: shelf, series, player, manage page, upload queue |
+| `js/sleeves.js` | Draws the box sleeves and all the stretched lettering |
+| `js/icons.js` | The icon set |
+| `DESIGN.md` | The design rules. Read it before changing a screen |
 | `sw.js` | Only used before the gallery is public: lets the owner play private files |
 
 The gallery is one small file, `gallery.json`, in a Drive folder ("Reelbox") shared as
@@ -71,7 +81,9 @@ Platform → Audience → Test users* can sign in at all.
 
 ```
 node tests/names.test.mjs                       # file-name reading
+node tests/sleeves.test.mjs                     # sleeves: lettering fits, colours are readable
 node tests/run.mjs tests/autofill.browser.js    # in headless Chrome, with a stand-in for Drive
+node tests/run.mjs tests/shelf.browser.js       # shelf, sleeves, undo and recovery
 ```
 
 ## Running it locally
