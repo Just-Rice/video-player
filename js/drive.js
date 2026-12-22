@@ -176,6 +176,8 @@ export const makePrivate = id => api(`/files/${id}/permissions/anyoneWithLink`, 
 // Moves to the Drive bin rather than deleting outright, so a mistake can be undone for 30 days.
 export const removeFile = id => api(`/files/${id}`, { method: 'PATCH', params: { fields: 'id' }, body: { trashed: true } });
 
+export const restoreFile = id => api(`/files/${id}`, { method: 'PATCH', params: { fields: 'id' }, body: { trashed: false } });
+
 // Google's own file chooser. With the drive.file permission the app can only use a Drive file
 // once the owner has picked it here, so this is how existing videos join the gallery.
 export async function pickVideos() {
