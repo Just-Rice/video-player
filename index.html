@@ -5,27 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reelbox</title>
 <meta name="description" content="A video gallery with a full player: speed, subtitles, quality, picture-in-picture and keyboard shortcuts.">
-<meta name="theme-color" content="#0E0F13">
+<meta name="theme-color" id="theme-color" content="#FFC21A">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
 <header class="bar">
-  <a class="brand" href="#/" aria-label="Reelbox home">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#E5384F"/><path d="M12.5 9.8v12.4a1 1 0 0 0 1.5.9l10.4-6.2a1 1 0 0 0 0-1.8L14 8.9a1 1 0 0 0-1.5.9z" fill="#fff"/></svg>
-    <span>Reelbox</span>
-  </a>
+  <a class="back" id="back-link" href="#/" hidden><i data-icon="left"></i>Back to the shelf</a>
+  <nav class="pills" id="pills" aria-label="What's on the shelf" hidden></nav>
   <label class="search" id="search-box" hidden>
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m14 14 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="search" type="search" placeholder="Search titles, descriptions, categories" autocomplete="off">
+    <i data-icon="search" data-size="20"></i><span class="vh">Find a tape</span>
+    <input id="search" type="search" placeholder="Find a tape" autocomplete="off">
   </label>
   <div class="bar-right">
-    <a class="btn ghost" id="manage-link" href="#/admin" hidden>Manage</a>
-    <button class="btn primary" id="upload-btn" data-owner hidden>
-      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 14V4m0 0L6 8m4-4 4 4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Upload</span>
-    </button>
+    <button class="btn ghost" id="copy-btn" hidden><i data-icon="link" data-size="20"></i><span>Copy link<span class="wide-only"> with this sleeve</span></span></button>
+    <a class="btn" id="manage-link" href="#/admin" hidden>Manage</a>
+    <button class="btn primary" id="upload-btn" data-owner hidden><i data-icon="up" data-size="18"></i>Upload</button>
     <div class="account" data-owner hidden>
       <button class="avatar" id="account-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account"></button>
       <div class="menu" id="account-menu" hidden>
@@ -38,20 +37,20 @@
   </div>
 </header>
 
-<div class="notice" id="notice" hidden><span id="notice-text"></span><button class="btn small" id="notice-btn"></button></div>
+<div class="notice" id="notice" role="status" hidden><span id="notice-text"></span><button class="btn small" id="notice-btn"></button></div>
 
 <main>
   <!-- Hidden manage page, reached at /sign-in -->
   <section class="admin" id="view-admin" hidden>
     <form class="gate" id="gate" hidden>
-      <h2>Manage this gallery</h2>
+      <h1 id="gate-words"></h1>
       <p>Enter the owner password.</p>
       <input id="gate-pw" type="password" autocomplete="current-password" placeholder="Password" required>
       <button class="btn primary">Unlock</button>
       <p class="error" id="gate-error" role="alert" hidden></p>
     </form>
     <div class="gate" id="gate-google" hidden>
-      <h2>One more step</h2>
+      <h1 id="google-words"></h1>
       <p>Sign in with the Google account that owns the videos. Google asks for this again after an hour.</p>
       <button class="btn google" id="signin-btn">Sign in with Google</button>
       <p class="error" id="signin-error" role="alert" hidden></p>
@@ -59,7 +58,7 @@
     </div>
     <div id="admin-panel" hidden>
       <div class="lib-head">
-        <h2>Manage videos</h2>
+        <h1>Manage the shelf</h1>
         <div class="actions">
           <button class="btn primary" id="admin-upload">Upload videos</button>
           <button class="btn" id="admin-pick">Add from Google Drive</button>
@@ -68,113 +67,135 @@
       </div>
       <div class="setup" id="setup" hidden></div>
       <div id="admin-list"></div>
-      <p class="meta" id="admin-empty" hidden>No videos in the gallery yet. Upload some, or add ones already in your Google Drive.</p>
+      <div class="panel" id="admin-empty" hidden></div>
     </div>
   </section>
 
-  <!-- Library -->
+  <!-- Home: the shelf -->
   <section id="view-library" hidden>
-    <div class="hero" id="hero" hidden></div>
-    <div id="rows"></div>
-    <div class="lib-head">
-      <h2 id="lib-title">Videos</h2>
-      <select id="sort" aria-label="Sort">
-        <option value="recent">Newest first</option>
-        <option value="oldest">Oldest first</option>
-        <option value="name">Name A–Z</option>
-        <option value="size">Largest first</option>
-      </select>
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" hidden>
-      <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M27 24v16l14-8z" fill="currentColor"/></svg>
-      <h3 id="empty-title">No videos yet</h3>
-      <p id="empty-text"></p>
-      <button class="btn primary" id="empty-upload" hidden>Choose videos</button>
-    </div>
+    <h1 class="wordmark" id="wordmark"></h1>
+    <div class="panel" id="empty" hidden></div>
+    <section class="shelf" id="shelf" aria-label="The shelf">
+      <div class="shelf-row" id="shelf-row"></div>
+      <div class="board"></div>
+      <div class="shelf-nav" id="shelf-nav" hidden>
+        <button class="btn" id="shelf-prev" aria-label="Move the shelf back"><i data-icon="left"></i></button>
+        <button class="btn" id="shelf-next" aria-label="Move the shelf along"><i data-icon="right"></i></button>
+      </div>
+    </section>
+    <section class="stack-part" id="resume" hidden>
+      <h2>Still in the player</h2>
+      <div class="stack" id="resume-list"></div>
+    </section>
+    <section class="stack-part" id="library">
+      <div class="lib-head">
+        <h2 id="lib-title" aria-live="polite">Every tape, stacked</h2>
+        <select id="sort" aria-label="Sort">
+          <option value="recent">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="size">Largest first</option>
+        </select>
+      </div>
+      <div class="stack" id="grid"></div>
+    </section>
   </section>
 
   <!-- One series: its episodes, season by season -->
   <section class="series" id="view-series" hidden>
-    <div class="series-head">
-      <div><span class="tag">Series</span><h1 id="series-title"></h1><p class="meta" id="series-meta"></p></div>
-      <a class="btn hero-play" id="series-play">▶ Play</a>
+    <h1 id="series-title"></h1>
+    <div class="series-body">
+      <div class="series-side"><div id="series-set"></div><p class="meta" id="series-meta"></p><a class="btn primary big" id="series-play"></a></div>
+      <div id="series-list"></div>
     </div>
-    <div id="series-list"></div>
   </section>
 
   <!-- Player -->
   <section class="watch" id="view-watch" hidden>
-    <div class="watch-main">
-      <div class="stage" id="stage" tabindex="-1">
-        <video id="video" playsinline preload="metadata"></video>
-        <iframe id="drive-frame" title="Google Drive player" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
-        <button class="pill" id="drive-back" hidden>← Back to the Reelbox player</button>
-        <div class="spinner" id="spinner" hidden></div>
-        <button class="big-play" id="big-play" aria-label="Play"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
-        <div class="stage-msg" id="stage-msg" hidden></div>
-        <div class="next-card" id="next-card" hidden>
-          <span>Up next in <b id="next-count">5</b></span>
-          <strong id="next-title"></strong>
-          <div><button class="btn primary small" id="next-now">Play now</button><button class="btn small" id="next-cancel">Cancel</button></div>
+    <h1 id="watch-title"></h1>
+    <div class="watch-body">
+      <div class="watch-main">
+        <!-- The stage is the screen and the tape deck together, so full screen takes both. -->
+        <div class="stage" id="stage" tabindex="-1">
+          <div class="screen">
+            <video id="video" playsinline preload="metadata"></video>
+            <iframe id="drive-frame" title="Google Drive player" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
+            <div class="spinner" id="spinner" hidden></div>
+            <button class="big-play" id="big-play" aria-label="Play"><i data-icon="play" data-size="44"></i></button>
+            <div class="stage-msg" id="stage-msg" role="alert" hidden></div>
+            <div class="stage-msg next-card" id="next-card" hidden></div>
+          </div>
+          <button class="btn drive-back" id="drive-back" hidden><i data-icon="left" data-size="20"></i>Back to the original</button>
+          <div class="pmenu" id="pmenu" hidden></div>
+          <div class="deck" id="controls">
+            <div class="reels">
+              <span id="reel-a"></span>
+              <div class="seek-wrap">
+                <span class="time" id="c-time">0:00 / 0:00</span>
+                <input class="seek" id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek">
+                <span class="seek-tip" id="seek-tip" hidden></span>
+              </div>
+              <span id="reel-b"></span>
+            </div>
+            <div class="keys-main">
+              <button class="ctl key play" id="c-play" aria-label="Play or pause" title="Play/pause (Space)">
+                <span class="i-play"><i data-icon="play"></i>Play</span><span class="i-pause"><i data-icon="pause"></i>Pause</span>
+              </button>
+              <button class="ctl key" id="c-back" aria-label="Back 10 seconds" title="Back 10 s (J)"><i data-icon="back" data-size="20"></i><span>Back 10</span></button>
+              <button class="ctl key" id="c-fwd" aria-label="Forward 10 seconds" title="Forward 10 s (L)"><i data-icon="fwd" data-size="20"></i><span>Ahead 10</span></button>
+              <button class="ctl key" id="c-next" aria-label="Next video" title="Next video (Shift+N)"><i data-icon="next" data-size="20"></i><span>Next</span></button>
+            </div>
+            <div class="keys-small">
+              <button class="ctl key" id="c-mute" aria-label="Mute" title="Mute (M)"><span class="i-vol"><i data-icon="vol"></i></span><span class="i-muted"><i data-icon="muted"></i></span></button>
+              <input class="vol" id="c-vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+              <span class="ctl-gap"></span>
+              <button class="ctl key" id="c-sub" aria-label="Subtitles" title="Subtitles (C)">CC</button>
+              <button class="ctl key" id="c-speed" aria-label="Playback speed" title="Speed (&lt; and &gt;)">1×</button>
+              <button class="ctl key" id="c-quality" aria-label="Quality" title="Quality">HD</button>
+              <button class="ctl key" id="c-pip" aria-label="Picture in picture" title="Picture in picture (P)"><i data-icon="pip"></i></button>
+              <button class="ctl key" id="c-fs" aria-label="Full screen" title="Full screen (F)"><span class="i-fs"><i data-icon="full"></i></span><span class="i-fsx"><i data-icon="shrink"></i></span></button>
+            </div>
+          </div>
         </div>
 
-        <div class="pmenu" id="pmenu" hidden></div>
-
-        <div class="controls" id="controls">
-          <div class="seek-wrap">
-            <input class="seek" id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek">
-            <span class="seek-tip" id="seek-tip" hidden></span>
-          </div>
-          <div class="ctl-row">
-            <button class="ctl" id="c-play" aria-label="Play or pause" title="Play/pause (Space)">
-              <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-              <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg>
-            </button>
-            <button class="ctl" id="c-back" aria-label="Back 10 seconds" title="Back 10 s (J)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/><text x="12" y="16.500" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor">10</text></svg></button>
-            <button class="ctl" id="c-fwd" aria-label="Forward 10 seconds" title="Forward 10 s (L)"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" fill="currentColor"/><text x="12" y="16.500" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor">10</text></svg></button>
-            <button class="ctl" id="c-next" aria-label="Next video" title="Next video (Shift+N)"><svg viewBox="0 0 24 24"><path d="M6 5v14l9-7zm10 0h2v14h-2z" fill="currentColor"/></svg></button>
-            <button class="ctl" id="c-mute" aria-label="Mute" title="Mute (M)">
-              <svg class="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z" fill="currentColor"/></svg>
-              <svg class="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12.600 3 2.700-2.700-1.400-1.400-2.700 2.700-2.700-2.700v2.800l1.300 1.300-1.300 1.300v2.800l2.700-2.700 2.700 2.700 1.400-1.400z" fill="currentColor"/></svg>
-            </button>
-            <input class="vol" id="c-vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-            <span class="time" id="c-time">0:00 / 0:00</span>
-            <span class="ctl-gap"></span>
-            <button class="ctl text" id="c-sub" aria-label="Subtitles" title="Subtitles (C)">CC</button>
-            <button class="ctl text" id="c-speed" aria-label="Playback speed" title="Speed (&lt; and &gt;)">1×</button>
-            <button class="ctl text" id="c-quality" aria-label="Quality" title="Quality">HD</button>
-            <button class="ctl" id="c-pip" aria-label="Picture in picture" title="Picture in picture (P)"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 2v10h14V7zm6 4h6v4h-6z" fill="currentColor"/></svg></button>
-            <button class="ctl" id="c-fs" aria-label="Full screen" title="Full screen (F)">
-              <svg class="i-fs" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z" fill="currentColor"/></svg>
-              <svg class="i-fsx" viewBox="0 0 24 24"><path d="M8 5h2v5H5V8h3zm6 0h2v3h3v2h-5zM5 14h5v5H8v-3H5zm9 0h5v2h-3v3h-2z" fill="currentColor"/></svg>
-            </button>
+        <div class="watch-info">
+          <a class="series-link" id="watch-series" hidden></a>
+          <p class="desc" id="watch-desc" hidden></p>
+          <p class="meta" id="watch-meta"></p>
+          <div class="actions">
+            <button class="btn" id="list-btn">+ My List</button>
+            <a class="btn" id="download-btn" target="_blank" rel="noopener">Download</a>
+            <button class="btn" id="rename-btn" data-owner hidden>Edit details</button>
+            <a class="btn" id="open-drive" target="_blank" rel="noopener" data-owner hidden>Open in Drive</a>
+            <button class="btn" id="delete-btn" data-owner hidden>Remove</button>
           </div>
         </div>
       </div>
 
-      <div class="watch-info">
-        <a class="series-link" id="watch-series" hidden></a>
-        <h2 id="watch-title"></h2>
-        <p class="meta" id="watch-meta"></p>
-        <p class="desc" id="watch-desc" hidden></p>
-        <div class="actions">
-          <button class="btn" id="list-btn">+ My List</button>
-          <button class="btn" id="copy-btn">Copy link</button>
-          <a class="btn" id="download-btn" target="_blank" rel="noopener">Download</a>
-          <button class="btn" id="rename-btn" data-owner hidden>Edit details</button>
-          <a class="btn" id="open-drive" target="_blank" rel="noopener" data-owner hidden>Open in Drive</a>
-          <button class="btn danger" id="delete-btn" data-owner hidden>Remove</button>
+      <aside class="dress" aria-label="Dress the box">
+        <div id="sleeve-view"></div>
+        <div class="dress-picks">
+          <h2 id="pick-sleeve">Pick a sleeve</h2>
+          <div class="swatches" id="swatches" role="group" aria-labelledby="pick-sleeve"></div>
+          <h2 id="pick-sticker">Pick a sticker</h2>
+          <div class="stickers" id="stickers" role="group" aria-labelledby="pick-sticker"></div>
+          <p class="meta" id="look-note" role="status"></p>
+          <button class="btn small" id="look-reset" hidden>Put the first sleeve back</button>
         </div>
-        <p class="keys">Shortcuts: <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>J</kbd><kbd>L</kbd> 10 s · <kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>M</kbd> mute · <kbd>C</kbd> subtitles · <kbd>F</kbd> full screen · <kbd>P</kbd> picture in picture · <kbd>&lt;</kbd><kbd>&gt;</kbd> speed · <kbd>0</kbd>–<kbd>9</kbd> jump</p>
-      </div>
+      </aside>
     </div>
-    <aside class="upnext">
-      <h3 id="upnext-title">More videos</h3>
-      <div id="upnext"></div>
-    </aside>
+    <section class="stack-part" id="upnext-part">
+      <h2 id="upnext-title">Next on the shelf</h2>
+      <div class="stack" id="upnext"></div>
+    </section>
+    <p class="keys">Shortcuts: <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>J</kbd><kbd>L</kbd> 10 s · <kbd>↑</kbd><kbd>↓</kbd> volume · <kbd>M</kbd> mute · <kbd>C</kbd> subtitles · <kbd>F</kbd> full screen · <kbd>P</kbd> picture in picture · <kbd>&lt;</kbd><kbd>&gt;</kbd> speed · <kbd>0</kbd>–<kbd>9</kbd> jump</p>
   </section>
 </main>
+
+<!-- Phones: the three places to go from the shelf -->
+<nav class="dock" id="dock" aria-label="Shelf" hidden>
+  <button id="dock-shelf">Shelf</button><button id="dock-list">My List</button><button id="dock-search">Search</button>
+</nav>
 
 <!-- Upload queue -->
 <aside class="queue" id="queue" hidden>
@@ -182,7 +203,7 @@
   <ul id="queue-list"></ul>
 </aside>
 
-<div class="drop" id="drop" hidden><div><svg viewBox="0 0 20 20" width="44" height="44" aria-hidden="true"><path d="M10 14V4m0 0L6 8m4-4 4 4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Drop videos to upload</div></div>
+<div class="drop" id="drop" hidden><div><i data-icon="up" data-size="56"></i>Drop videos to upload</div></div>
 
 <dialog id="dialog">
   <form method="dialog">
@@ -208,17 +229,22 @@
     <label>Episode<input id="e-episode" type="number" min="1" step="1" placeholder="next"></label>
   </div>
   <datalist id="e-series-list"></datalist>
-  <label class="check"><input id="e-feat" type="checkbox"> Feature this video at the top of the home page</label>
-  <div class="e-thumb">
-    <div class="thumb"><img id="e-thumb-img" alt=""></div>
-    <div>
-      <strong>Thumbnail</strong>
-      <button class="btn small" id="e-thumb-pick" type="button">Choose a picture</button>
-      <button class="btn small" id="e-thumb-auto" type="button">Use automatic</button>
+  <label class="check"><input id="e-feat" type="checkbox"> Put this box first on the shelf</label>
+  <div class="e-box">
+    <div id="e-sleeve"></div>
+    <div class="e-looks">
+      <strong id="e-colour-label">Sleeve</strong>
+      <div class="swatches" id="e-swatches" role="group" aria-labelledby="e-colour-label"></div>
+      <strong id="e-sticker-label">Sticker</strong>
+      <div class="stickers" id="e-stickers" role="group" aria-labelledby="e-sticker-label"></div>
+      <strong>Picture</strong>
+      <div class="actions"><button class="btn small" id="e-thumb-pick" type="button">Choose a picture</button><button class="btn small" id="e-thumb-auto" type="button">Use automatic</button></div>
     </div>
   </div>
   <div><strong>Subtitles</strong><ul id="e-subs"></ul><button class="btn small" id="e-sub-add" type="button">Add a subtitle file</button></div>
+  <p class="error" id="e-error" role="alert" hidden></p>
   <div class="dialog-actions">
+    <button class="btn" id="e-signin" type="button" hidden>Sign in again</button>
     <button class="btn" id="e-cancel" type="button">Cancel</button>
     <button class="btn primary" id="e-save" type="button">Save</button>
   </div>
@@ -227,7 +253,7 @@
 <input id="thumb-input" type="file" accept="image/*" hidden>
 <input id="file-input" type="file" accept="video/*,.mkv,.avi,.mov,.m4v,.webm" multiple hidden>
 <input id="sub-input" type="file" accept=".vtt,.srt,text/vtt" hidden>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-btn" hidden></button></div>
 
 <script type="module" src="js/app.js"></script>
 </body>

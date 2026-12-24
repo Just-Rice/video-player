@@ -17,10 +17,11 @@ let manifest = { version: 1, videos: T.map((t, i) => vid('v' + i, t, `2026-10-0$
   ...(i >= 5 ? { series: 'Road Trip', season: i === 7 ? 2 : 1, episode: i === 7 ? 1 : i - 4 } : {}),
 })) };
 window.__saves = 0;
-export const loadManifest = async () => JSON.parse(JSON.stringify(manifest));
-export const saveManifest = async d => { manifest = JSON.parse(JSON.stringify(d)); window.__saves++; };
+// Tests can set window.__fail to 'offline' or 'signedout' to make saving go wrong, or window.__loadFail to stop loading.
+export const loadManifest = async () => { if (window.__loadFail) throw new Error('backend error 503'); return JSON.parse(JSON.stringify(manifest)); };
+export const saveManifest = async d => { if (window.__fail === 'offline') throw new TypeError('Failed to fetch'); if (window.__fail === 'signedout') { signed = false; ls.forEach(f => f(false)); throw new AuthError('Session expired'); } manifest = JSON.parse(JSON.stringify(d)); window.__saves++; };
 export const getMeta = async id => ({ id, name: 'road trip - s02e02 - the_long_way.mov', mimeType: 'video/quicktime', size: '2000000', videoMediaMetadata: { durationMillis: '9000', width: 1920, height: 1080 } });
-export const makePublic = async () => {}; export const makePrivate = async () => {}; export const removeFile = async () => {};
+export const makePublic = async () => {}; export const makePrivate = async () => {}; export const removeFile = async id => { window.__binned = [...(window.__binned || []), id]; }; export const restoreFile = async id => { window.__binned = window.__binned.filter(x => x !== id); };
 export const pickVideos = async () => ['p9'];
 export const imageUrl = () => '';
 export const mediaUrl = () => 'sample.mp4';

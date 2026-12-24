@@ -1,7 +1,7 @@
 // Runs a browser test against the real pages with tests/mock-drive.js in place of Google Drive.
 //   node tests/run.mjs tests/<name>.browser.js [screenshot.png]
 // The test script runs in the page and must put its findings in <pre id="result">.
-// Needs Google Chrome. For playback tests, put a short clip at tests/sample.mp4 (not kept in git).
+// Needs Google Chrome; set CHROME to its path if it isn't in the usual place on a Mac, and CHROME_FLAGS for extra flags. For playback tests, put a short clip at tests/sample.mp4 (not kept in git).
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, statSync, createReadStream, writeFileSync, mkdtempSync } from 'node:fs';
@@ -37,7 +37,7 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const site = `http://127.0.0.1:${server.address().port}/`;
 
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800', '--remote-debugging-port=9333', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'reelbox-test-'))}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [...(process.env.CHROME_FLAGS || '').split(' ').filter(Boolean), '--headless=new', '--disable-gpu', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800', '--remote-debugging-port=9333', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'reelbox-test-'))}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 try {
   let tabs; for (let i = 0; i < 40 && !tabs; i++) { await sleep(250); tabs = await fetch('http://127.0.0.1:9333/json').then(r => r.json()).catch(() => null); }
